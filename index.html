@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mantra Counter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100  min-h-screen flex justify-center items-center ">
+
+  <!-- Navbar -->
+  <nav class="bg-indigo-600 text-white fixed w-full top-0 left-0 shadow-md py-10 z-50">
+    <div class="max-w-6xl mx-auto px-4 flex justify-evenly items-center ">
+      <h1 class="text-3xl font-bold">Storage App</h1>
+      <div class="relative group">
+        <button class="px-4 py-2 text-2xl bg-indigo-900 rounded-md hover:bg-blue-800">
+          Options ▾
+        </button>
+        <!-- Dropdown -->
+        <div class="absolute hidden group-hover:block right-0 mt-2 w-56 bg-white text-black rounded-md shadow-lg p-2">
+          <button onclick="editText()" class="block w-full text-left px-4 py-2 hover:bg-gray-200">✏️ Edit Text</button>
+          <button onclick="resetCounter()" class="block w-full text-left px-4 py-2 hover:bg-gray-200">🔄 Reset Counter</button>
+          <button onclick="clearData()" class="block w-full text-left px-4 py-2 hover:bg-gray-200">🗑️ Clear All Data</button>
+          <div id="dateInfo" class="mt-2 p-2 bg-gray-100 rounded-md text-sm hidden">
+            <p><b>Added Date:</b> <span id="addedDate"></span></p>
+            <p><b>Days Passed:</b> <span id="daysPassed"></span> days</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="pt-20  h-[50vh] w-full    text-center p-4">
+    <!-- Editable Text -->
+    <h2 class="text-2xl font-semibold mb-4">Saved Text:</h2>
+    <p id="savedText" class="text-lg bg-white shadow p-3 rounded-md mb-6"></p>
+
+    <!-- Counter -->
+    <h2 class="text-2xl font-semibold mb-4">Button Counter:</h2>
+    <p id="counterValue" class="text-5xl font-bold text-blue-600 mb-4"></p>
+    <button onclick="incrementCounter()" class="px-24 py-10 bg-green-600 text-3xl text-white rounded-lg shadow hover:bg-green-700">
+      Tap
+    </button>
+  </div>
+
+  <script>
+    // Load data from localStorage
+    function loadData() {
+      const text = localStorage.getItem("savedText") || "No text saved yet...";
+      const counter = localStorage.getItem("counter") || 0;
+      const addedDate = localStorage.getItem("addedDate");
+
+      document.getElementById("savedText").innerText = text;
+      document.getElementById("counterValue").innerText = counter;
+
+      // Show date info only if counter > 0 and addedDate exists
+      if (counter > 0 && addedDate) {
+        document.getElementById("dateInfo").classList.remove("hidden");
+        document.getElementById("addedDate").innerText = new Date(addedDate).toLocaleDateString();
+
+        const today = new Date();
+        const diffTime = today - new Date(addedDate);
+        const days = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        document.getElementById("daysPassed").innerText = days;
+      } else {
+        document.getElementById("dateInfo").classList.add("hidden");
+      }
+    }
+
+    // Increment Counter
+    function incrementCounter() {
+      let counter = parseInt(localStorage.getItem("counter")) || 0;
+      counter++;
+
+      // If counter was 0 before, save current date
+      if (counter === 1) {
+        localStorage.setItem("addedDate", new Date().toISOString());
+      }
+
+      localStorage.setItem("counter", counter);
+      document.getElementById("counterValue").innerText = counter;
+      loadData();
+    }
+
+    // Edit Text
+    function editText() {
+      const newText = prompt("Enter new text:", localStorage.getItem("savedText") || "");
+      if (newText !== null) {
+        localStorage.setItem("savedText", newText);
+        document.getElementById("savedText").innerText = newText;
+      }
+    }
+
+    // Reset Counter
+    function resetCounter() {
+      localStorage.setItem("counter", 0);
+      localStorage.removeItem("addedDate");
+      document.getElementById("counterValue").innerText = 0;
+      loadData();
+    }
+
+    // Clear All Data
+    function clearData() {
+      localStorage.clear();
+      loadData();
+    }
+
+    // Initialize on load
+    window.onload = loadData;
+  </script>
+
+</body>
+</html>
